@@ -710,7 +710,33 @@ Sage-Med-Harness 把医学组件、资源和运行控制组合成任务专用 Ag
 - **9 独立评判：** 评测 harness 的可演化性很重要；但从 RGB 恢复动作轨迹本身也会有估计误差，跨硬件、相机标定和不同控制频率的公平性需要持续审计。
 - **代码核验：** [alibaba-damo-academy/WorldOlympiad](https://github.com/alibaba-damo-academy/WorldOlympiad) 已核验；v2 分支包含 code、skills、scripts、tests 和 benchmark 数据路由。
 
-### 49. [Video Models as Generative Renderers] 之外的行业观察：多模态应用论文
+### 49. [Agent2Figure: Evidence-Grounded Scientific Figure Generation via Geometry Compilation to Editable Vectors](https://arxiv.org/abs/2612.02439) — arXiv:2612.02439
+
+- **1 问题：** 自动生成科研方法图既要忠实表达论文内容，又要保证布局、对齐和连线几何正确；直接生成 raster 不可编辑，生成 SVG 代码时让模型预测绝对坐标又容易产生布局错误。
+- **2 启发：** 编译器把语义决策与确定性执行分开；科研图也可以先生成类型化中间表示，再由几何求解器负责位置和路径。
+- **3 方法：** 语言模型生成不含坐标的 FigureSpec，描述元素、语义关系、分组约束和论文证据来源；确定性 geometry compiler 求解布局、锚点和正交连线，几何审计器与 VLM reviewer 发现残余问题后修改 FigureSpec 并重新编译。
+- **4 特点：** 坐标不由 LLM 直接预测；输出可编辑 SVG、PDF 和 PowerPoint，且每个声明的关系都有可追溯来源。
+- **5 实验设计：** 在 292 个 PaperBananaBench 样本上，与 PaperBanana 使用相同 judge 比较整体质量，并单独统计对齐、非正交和连接线交叉错误。
+- **6 结果：** 总分 63.9，高于 PaperBanana 的 57.4；alignment error 为 3.4%，non-orthogonality 为 7.2%，connector-crossing 为 1.7%。
+- **7 结论：** 把语义规划和几何求解分离，能同时提升科研图的内容忠实度、几何稳定性和可编辑性。
+- **8 产业贡献：** 可用于论文方法图、系统架构图、技术方案、产品流程图和工程文档自动化。
+- **9 独立评判：** 这是工程落地性很强的“LLM + compiler”范式；但确定性约束只保证 FigureSpec 已声明的关系，若模型漏掉关键组件或错误理解论文，几何再正确也只是把错误内容排得更整齐。
+- **代码核验：** [Enderfga/Agent2Figure](https://github.com/Enderfga/Agent2Figure) 已核验；包含 spec、compiler、audit、render、workflow 和测试代码。
+
+### 50. [DOMINO: A Cause-and-Effect-Aware Graph-based Agent and Real-World Benchmark for Physically Plausible Multi-Turn Image Editing](https://arxiv.org/abs/2611.39488) — arXiv:2611.39488
+
+- **1 问题：** 指令式图像编辑器可能完成当前编辑，却忽略物理后果；多轮编辑中，早期编辑建立的状态还会影响后续操作。
+- **2 启发：** 多轮编辑不应把每一轮当成独立的图像变换，而应维护物体状态、交互关系和因果后果。
+- **3 方法：** DOMINO 采用两阶段训练免费框架：Weaver 构建物理状态与交互场景图，Forecaster 预测后果并制定需要更新或保留的属性，Sentinel 检查物理合理性及冲突；随后 Consequence-to-Region Attention 将计划转成空间引导，驱动冻结图像编辑器，编辑结果再作为下一轮状态。
+- **4 特点：** 把因果规划、物理审查和空间编辑控制串成闭环，避免单轮局部修改破坏此前已经建立的场景状态。
+- **5 实验设计：** 构建 DOMINO-Bench，包含 151 条真实拍摄编辑序列，覆盖单一和混合物理场景；检查物理后果和跨轮因果连续性。
+- **6 结果：** 作者报告框架在真实多轮编辑基准上改善物理合理性与状态一致性；当前可读取摘要未给出统一量化提升值。
+- **7 结论：** 显式因果图可以为多轮图像编辑提供比逐轮文本提示更稳定的状态约束。
+- **8 产业贡献：** 对电商商品图、家装效果图、广告创意和连续视觉设计工具有价值。
+- **9 独立评判：** 多轮状态建模是合理方向，但场景图的对象识别和物理关系推断仍是瓶颈；151 条序列还不足以覆盖复杂材质、柔性物体和真实世界多物体接触。
+- **代码核验：** [CMLab-Korea/arXiv-DOMINO](https://github.com/CMLab-Korea/arXiv-DOMINO) 已核验；目前仓库主要提供项目说明，未见完整算法实现。
+
+### 跨论文观察一：多模态应用论文
 
 这一组论文分别扩展了专业传感器、领域知识和可编辑表示，值得研发团队结合自身业务场景评估。
 
@@ -722,7 +748,7 @@ GROW 证明农业决策需要细粒度视觉证据和专家知识共同参与；
 
 医疗 Agent 需要可审计组件生态，高光谱 3D 重建需要材料级显式表示。它们的共同点是把领域知识和专业数据结构嵌入系统，而不是期待通用模型仅凭提示词就掌握所有专业流程。
 
-### 50. 研究补充：榜单中其余方法的交叉观察
+### 跨论文观察二：技术路线的交叉关系
 
 本日报已逐篇覆盖 50 篇论文。为避免重复列出相同结论，这里补充几个跨论文的技术判断：
 
